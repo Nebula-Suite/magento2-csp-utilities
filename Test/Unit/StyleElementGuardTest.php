@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * file fails just like adding one anywhere else, and an entry that no longer matches fails too,
  * so the list cannot outlive the code it excuses.
  *
- * Scope is every phtml and PHP file under packages/ outside tests, vendor, console commands and
+ * Scope is every phtml and PHP file under src/ outside tests, vendor, console commands and
  * admin code. Console output never reaches a browser. Admin is uncached and renders a nonce
  * through SecureHtmlRenderer, so its elements are not this policy's concern. Comments are skipped, so docblocks that name `<style>` do not count.
  *
@@ -40,12 +40,12 @@ final class StyleElementGuardTest extends TestCase
     /** @var list<array{path: string, kind: string, reason: string}> */
     private const ALLOWED = [
         [
-            'path' => 'packages/magento2-theme-storefront/Magento_Theme/templates/partials/theme-head.phtml',
+            'path' => 'src/magento2-theme-storefront/Magento_Theme/templates/partials/theme-head.phtml',
             'kind' => self::RENDER_TAG,
             'reason' => 'Root variables (ThemeHead::rootVarsCss): merchant skin and brand colours are runtime config.',
         ],
         [
-            'path' => 'packages/magento2-theme-storefront/Magento_Theme/templates/root.phtml',
+            'path' => 'src/magento2-theme-storefront/Magento_Theme/templates/root.phtml',
             'kind' => self::LITERAL,
             'reason' => '[x-cloak] rule: byte constant, hashed in csp_whitelist.xml, inline to hide before CSS loads.',
         ],
@@ -57,7 +57,7 @@ final class StyleElementGuardTest extends TestCase
         $unexpected = [];
         $matched = array_fill(0, count(self::ALLOWED), 0);
 
-        foreach ($this->scannedFiles($root . '/packages') as $file) {
+        foreach ($this->scannedFiles($root . '/src') as $file) {
             $relative = substr($file, strlen($root) + 1);
             foreach ($this->findStyleElements((string) file_get_contents($file)) as [$kind, $line]) {
                 $entry = $this->allowedEntry($relative, $kind);
